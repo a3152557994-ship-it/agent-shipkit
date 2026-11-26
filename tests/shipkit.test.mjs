@@ -7,7 +7,13 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
-import { verifyShipkitLicense, SKILL_CATALOG, PUBLIC_SPKI_BASE64 } from "../src/verify.mjs";
+import {
+  verifyShipkitLicense,
+  unlockAndDecryptProBundle,
+  encryptProBundleAesGcm,
+  SKILL_CATALOG,
+  PUBLIC_SPKI_BASE64,
+} from "../src/verify.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -132,13 +138,80 @@ test("All 5 Pro Skills + Pro Full Zip execute cleanly when local `pack/pro` is p
   assert.equal(fs.existsSync(path.join(launchOut, "show-hn.md")), true);
   assert.equal(fs.existsSync(path.join(launchOut, "v2ex-create.md")), true);
 
-  // Verify commercial Pro Full zip exists in ../ai-20-matrix/release/ and contains all 6 skills
+  // Verify commercial Pro Full zip exists in ../ai-20-matrix/release/ and contains all 6 skills + CHECKLIST.md
   const proZip = path.resolve(ROOT, "..", "ai-20-matrix", "release", "agent-shipkit-pro-full.zip");
   assert.equal(fs.existsSync(proZip), true);
   const proListing = execFileSync("unzip", ["-l", proZip], { encoding: "utf8" });
   for (const s of SKILL_CATALOG) {
     assert.match(proListing, new RegExp(`${s.id}/SKILL\\.md`));
+    if (s.tier === "pro") {
+      assert.match(proListing, new RegExp(`${s.id}/CHECKLIST\\.md`));
+    }
   }
+
+  // Verify AES-256-GCM encrypted Pro bundle exists in docs/downloads/agent-shipkit-pro.enc and decrypts cleanly on valid OPC1.
+  const encPath = path.join(ROOT, "docs", "downloads", "agent-shipkit-pro.enc");
+  assert.equal(fs.existsSync(encPath), true);
+  const encBytes = fs.readFileSync(encPath);
+  assert.equal(encBytes.subarray(0, 8).toString("ascii"), "OPCENC01");
+  // Must NOT be a raw plaintext zip
+  assert.notEqual(encBytes[0], 0x50);
+
+  // Test decrypting with ephemeral keypair + custom embedded ck AND default derived key
+  const { publicKey, privateKey } = crypto.generateKeyPairSync("ed25519");
+  const testSpkiB64 = publicKey.export({ format: "der", type: "spki" }).toString("base64");
+  const signWith = (payload) => {
+    const pB64 = Buffer.from(JSON.stringify(payload), "utf8").toString("base64url");
+    const sB64 = crypto.sign(null, Buffer.from(`OPC1.${pB64}`, "utf8"), privateKey).toString("base64url");
+    return `OPC1.${pB64}.${sB64}`;
+  };
+
+  // Rejects invalid signature before touching AES-GCM
+  assert.equal(unlockAndDecryptProBundle(encBytes, "OPC1.bad.sig", { pubSpkiBase64: testSpkiB64 }).ok, false);
+
+  // Custom embedded ck roundtrip
+  const customKey = crypto.randomBytes(32);
+  const samplePlain = fs.readFileSync(proZip);
+  const customEnc = encryptProBundleAesGcm(samplePlain, customKey);
+  const ckToken = signWith({
+    v: 1,
+    p: "agent-shipkit",
+    e: "pro@buyer.io",
+    plan: "pro",
+    iat: Math.floor(Date.now() / 1000),
+    exp: 0,
+    ck: customKey.toString("base64url"),
+  });
+  const decRes = unlockAndDecryptProBundle(customEnc, ckToken, { pubSpkiBase64: testSpkiB64 });
+  assert.equal(decRes.ok, true);
+  assert.equal(decRes.zipBytes[0], 0x50);
+  assert.equal(decRes.zipBytes[1], 0x4b);
+  assert.equal(decRes.zipBytes.length, samplePlain.length);
+
+  // Tampering 1 byte of ciphertext/tag fails GCM authentication
+  const corruptedEnc = Buffer.from(customEnc);
+  corruptedEnc[corruptedEnc.length - 1] ^= 0xff;
+  assert.equal(unlockAndDecryptProBundle(corruptedEnc, ckToken, { pubSpkiBase64: testSpkiB64 }).ok, false);
+
+  // Also test real production key from ~/.config/opc-matrix-keys if present on build machine
+  const realPrivPemPath = path.join(os.homedir(), ".config", "opc-matrix-keys", "ed25519-private.pem");
+  if (fs.existsSync(realPrivPemPath)) {
+    const realPriv = crypto.createPrivateKey(fs.readFileSync(realPrivPemPath, "utf8"));
+    const pB64 = Buffer.from(
+      JSON.stringify({ v: 1, p: "*", e: "all-access@buyer.io", plan: "bundle", iat: Math.floor(Date.now() / 1000), exp: 0 }),
+      "utf8",
+    ).toString("base64url");
+    const sB64 = crypto.sign(null, Buffer.from(`OPC1.${pB64}`, "utf8"), realPriv).toString("base64url");
+    const realUnlock = unlockAndDecryptProBundle(encBytes, `OPC1.${pB64}.${sB64}`);
+    assert.equal(realUnlock.ok, true);
+    assert.equal(realUnlock.zipBytes.length, samplePlain.length);
+  }
+
+  // Verify docs/index.html no longer begs verified buyers to send an email to claim Pro zip
+  const indexHtml = fs.readFileSync(path.join(ROOT, "docs", "index.html"), "utf8");
+  assert.doesNotMatch(indexHtml, /Claim Agent ShipKit Pro Zip/);
+  assert.match(indexHtml, /agent-shipkit-pro\.enc/);
+  assert.match(indexHtml, /AES-GCM/);
 
   fs.rmSync(tmpDir, { recursive: true, force: true });
 });

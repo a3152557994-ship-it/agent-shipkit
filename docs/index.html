@@ -259,13 +259,13 @@
     </section>
 
     <section class="card" id="verify-box" style="margin-bottom:32px;">
-      <h2 data-i18n="verify_h2">Offline WebCrypto Ed25519 License Verification (`OPC1.`)</h2>
+      <h2 data-i18n="verify_h2">Instant Browser Unlock &amp; AES-256-GCM Pro Pack Download (`OPC1.`)</h2>
       <p style="font-size:0.88rem;color:var(--muted);margin-bottom:12px;" data-i18n="verify_desc">
-        Already purchased Agent ShipKit Pro? Paste your <code>OPC1.&lt;payload&gt;.&lt;sig&gt;</code> key below to verify signature authenticity directly in your browser via WebCrypto <code>Ed25519</code> and unlock Pro delivery claim:
+        Already purchased Agent ShipKit Pro or the OPC All-Access Master Key (<code>¥39 / $14.99</code>)? Paste your <code>OPC1.&lt;payload&gt;.&lt;sig&gt;</code> key below — your browser verifies the <code>Ed25519</code> signature locally, decrypts <code>agent-shipkit-pro.enc</code> via WebCrypto <code>AES-256-GCM</code>, and downloads <code>agent-shipkit-pro-full.zip</code> immediately (zero email wait!):
       </p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <input type="text" id="licInput" placeholder="OPC1.<base64url_payload>.<base64url_sig>" />
-        <button class="btn btn-primary" type="button" onclick="verifyLicenseWeb()">Verify Key</button>
+        <button class="btn btn-primary" type="button" onclick="verifyLicenseWeb()">🔑 Verify &amp; Download Pro (.zip)</button>
       </div>
       <div id="licResult" class="msg"></div>
     </section>
@@ -306,18 +306,36 @@
   </main>
 
   <div class="modal-backdrop" id="buyModal" onclick="if(event.target===this)closeModal()">
-    <div class="modal">
+    <div class="modal" style="max-width:560px;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-        <h3>Order Agent ShipKit Pro ($29 / ¥99)</h3>
+        <h3>Unlock Agent ShipKit Pro — Instant Browser Delivery</h3>
         <button class="btn" type="button" onclick="closeModal()">✕</button>
       </div>
-      <p style="font-size:0.86rem;color:var(--muted);margin-bottom:12px;">
-        One-time payment ($29 USD or ¥99 CNY) includes the full <code>agent-shipkit-pro-full.zip</code> archive (all 6 production skills + zero-dep CLI scripts) and your lifetime <code>OPC1.</code> Ed25519 license key. Click either button below to send a prefilled order email:
+      <p style="font-size:0.85rem;color:var(--muted);margin-bottom:10px;">
+        Choose single-bundle buyout ($29 / ¥99) or the <strong>OPC All-Access Master Key (¥39 / $14.99 · <code>p="*"</code> unlocks this full 6-skill Pro pack + all OPC micro-tools)</strong>:
       </p>
-      <input type="text" id="buyerEmail" placeholder="Your email for receiving Pro zip & OPC1 key" style="width:100%;margin-bottom:12px;" />
-      <div style="display:grid;gap:9px;">
-        <button class="btn btn-primary" type="button" onclick="sendOrder('a3152557994@gmail.com')">📧 Order via Gmail (a3152557994@gmail.com)</button>
-        <button class="btn btn-amber" type="button" onclick="sendOrder('3152557994@qq.com')">📮 国内下单直发 QQ 邮箱 (3152557994@qq.com)</button>
+      <div style="display:grid;gap:8px;margin-bottom:12px;">
+        <label style="font-size:0.85rem;padding:8px 10px;border:1px solid var(--emerald);border-radius:8px;background:rgba(16,185,129,0.1);cursor:pointer;">
+          <input type="radio" name="skPlan" value="bundle" checked onchange="updateOrderSnippet()" /> <strong>🎁 ¥39 / $14.99 OPC All-Access 全站通票（推荐）</strong> — 解锁全部 6 套 Pro 技能包 + 全站工具
+        </label>
+        <label style="font-size:0.85rem;padding:8px 10px;border:1px solid var(--border);border-radius:8px;cursor:pointer;">
+          <input type="radio" name="skPlan" value="single" onchange="updateOrderSnippet()" /> <strong>⚡ $29 / ¥99 Agent ShipKit Pro 单品买断</strong> — 永久解锁全部 6 套商业技能 + CLI
+        </label>
+      </div>
+      <textarea id="orderCmdBox" rows="3" readonly style="width:100%;background:var(--code);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:10px;font-size:0.8rem;margin-bottom:10px;">[OPC 订单口令] 购买 All-Access 全站通票 (¥39 / $14.99 · p="*", 含 Agent ShipKit Pro 全套6技能)
+客服通道: QQ 3152557994 ｜ 邮箱 3152557994@qq.com / a3152557994@gmail.com</textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+        <button class="btn btn-primary" type="button" onclick="copyOrderSnippet(this)">📋 一键复制订单口令</button>
+        <button class="btn btn-amber" type="button" onclick="navigator.clipboard.writeText('3152557994');this.textContent='✅ 已复制客服 QQ: 3152557994'">💬 复制客服 QQ 3152557994</button>
+        <a class="btn" id="mailFastLink" href="mailto:3152557994@qq.com?cc=a3152557994@gmail.com&subject=%5BOPC%20Order%5D%20All-Access%20Master%20Key%20(%C2%A539%20%2F%20%2414.99)">📧 邮件快速通道</a>
+      </div>
+      <div style="border-top:1px solid var(--border);padding-top:12px;">
+        <div style="font-size:0.84rem;font-weight:700;margin-bottom:6px;">🔑 已有 OPC1. 激活码？当场验签秒下载完整 Pro 技能包 (.zip)</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input type="text" id="modalLicInput" placeholder="粘贴 OPC1.<payload>.<sig> 激活码..." />
+          <button class="btn btn-primary" type="button" onclick="verifyLicenseWeb('modalLicInput','modalLicResult')">立即解锁下载</button>
+        </div>
+        <div id="modalLicResult" class="msg"></div>
       </div>
     </div>
   </div>
@@ -429,9 +447,54 @@
       return Uint8Array.from(bin, (c) => c.charCodeAt(0));
     }
 
-    window.verifyLicenseWeb = async function() {
-      const token = document.getElementById("licInput").value.trim();
-      const box = document.getElementById("licResult");
+    const ENC_MAGIC = "OPCENC01";
+    const KEY_DERIVATION_DOMAIN = "OPC1-AES256GCM-SHIPKIT-PRO-V1:";
+    const STORAGE_KEY = "opc1_agent_shipkit_v2";
+    let cachedProZipUrl = null;
+
+    async function decryptAndDownloadProArchive(payload) {
+      const res = await fetch("./downloads/agent-shipkit-pro.enc");
+      if (!res.ok) throw new Error("Encrypted Pro archive HTTP " + res.status);
+      const encBuf = new Uint8Array(await res.arrayBuffer());
+      const magic = new TextDecoder("ascii").decode(encBuf.subarray(0, 8));
+      if (encBuf.length < 36 || magic !== ENC_MAGIC) {
+        throw new Error("Invalid encrypted bundle header");
+      }
+
+      let rawKeyBytes;
+      if (payload && typeof payload.ck === "string" && payload.ck.trim()) {
+        rawKeyBytes = b64UrlBytes(payload.ck.trim());
+      } else {
+        const domainBytes = new TextEncoder().encode(KEY_DERIVATION_DOMAIN + PUBLIC_SPKI_BASE64);
+        rawKeyBytes = new Uint8Array(await crypto.subtle.digest("SHA-256", domainBytes));
+      }
+
+      const aesKey = await crypto.subtle.importKey("raw", rawKeyBytes, { name: "AES-GCM" }, false, ["decrypt"]);
+      const iv = encBuf.subarray(8, 20);
+      const cipherWithTag = encBuf.subarray(20);
+      const decryptedAb = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, aesKey, cipherWithTag);
+      const zipBytes = new Uint8Array(decryptedAb);
+      if (zipBytes.length < 4 || zipBytes[0] !== 0x50 || zipBytes[1] !== 0x4b) {
+        throw new Error("Decrypted archive failed ZIP signature check");
+      }
+
+      if (cachedProZipUrl) URL.revokeObjectURL(cachedProZipUrl);
+      const blob = new Blob([zipBytes], { type: "application/zip" });
+      cachedProZipUrl = URL.createObjectURL(blob);
+
+      const a = document.createElement("a");
+      a.href = cachedProZipUrl;
+      a.download = "agent-shipkit-pro-full.zip";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      return { sizeKb: (zipBytes.length / 1024).toFixed(1), url: cachedProZipUrl };
+    }
+
+    window.verifyLicenseWeb = async function(inputId = "licInput", resultId = "licResult", autoTriggerDownload = true) {
+      const inputEl = document.getElementById(inputId);
+      const box = document.getElementById(resultId);
+      const token = (inputEl ? inputEl.value : "").trim();
       const parts = token.split(".");
       if (parts.length !== 3 || parts[0] !== "OPC1") {
         box.className = "msg err";
@@ -463,29 +526,69 @@
           box.textContent = "❌ License token has expired";
           return;
         }
+
+        localStorage.setItem(STORAGE_KEY, token);
         box.className = "msg ok";
-        box.innerHTML = `✅ <strong>Verified Agent ShipKit Pro License!</strong> (${payload.e || "Pro Buyer"}) — Need your Pro Full Zip resent? <a href="mailto:a3152557994@gmail.com?subject=${encodeURIComponent("Claim Agent ShipKit Pro Zip")}&body=${encodeURIComponent("Verified OPC1 Token:\n" + token)}" style="color:#fff;text-decoration:underline;">Click here to claim instant archive delivery</a>.`;
+        if (autoTriggerDownload) {
+          box.textContent = "⏳ Ed25519 signature verified! Decrypting agent-shipkit-pro.enc (AES-256-GCM)...";
+          const dl = await decryptAndDownloadProArchive(payload);
+          box.innerHTML = "";
+          const strong = document.createElement("strong");
+          strong.textContent = `✅ Unlocked & Decrypted (${dl.sizeKb} KB)! `;
+          const span = document.createElement("span");
+          span.textContent = `Your complete 6-skill Pro bundle (${payload.e || payload.plan || "Pro"}) is downloading now. `;
+          const dlBtn = document.createElement("a");
+          dlBtn.href = dl.url;
+          dlBtn.download = "agent-shipkit-pro-full.zip";
+          dlBtn.style.cssText = "color:#fff;font-weight:700;text-decoration:underline;margin-left:6px;";
+          dlBtn.textContent = "⬇️ Download agent-shipkit-pro-full.zip again";
+          box.append(strong, span, dlBtn);
+        } else {
+          box.innerHTML = "";
+          const strong = document.createElement("strong");
+          strong.textContent = `✅ Pro License Saved (${payload.e || payload.plan || "Pro"}) — `;
+          const btn = document.createElement("button");
+          btn.className = "btn btn-primary";
+          btn.style.cssText = "padding:4px 10px;font-size:0.8rem;margin-left:6px;";
+          btn.textContent = "⬇️ Decrypt & Download Full Pro (.zip)";
+          btn.onclick = () => window.verifyLicenseWeb(inputId, resultId, true);
+          box.append(strong, btn);
+        }
       } catch (e) {
         box.className = "msg err";
-        box.textContent = "❌ Verification error: " + e.message;
+        box.textContent = "❌ Verification / decryption error: " + e.message;
       }
     };
 
     window.openModal = () => document.getElementById("buyModal").classList.add("open");
     window.closeModal = () => document.getElementById("buyModal").classList.remove("open");
 
-    window.sendOrder = (to) => {
-      const buyer = document.getElementById("buyerEmail").value.trim() || "(Your Email)";
-      const subject = "[Order] Agent ShipKit Pro Full 6-Skill Bundle ($29 / ¥99)";
-      const body = [
-        "Hi! I would like to purchase the Agent ShipKit Pro Full 6-Skill Bundle (`agent-shipkit`, $29 / ¥99 one-time buyout).",
-        "你好！我想购买 Agent ShipKit Pro 全量 6 套商业技能工程包（买断价 $29 / ¥99）。",
-        "",
-        `Delivery Email: ${buyer}`,
-        "Preferred Payment (PayPal / Stripe / Alipay / WeChat): "
-      ].join("\n");
-      window.location.href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.updateOrderSnippet = () => {
+      const checked = document.querySelector('input[name="skPlan"]:checked');
+      const plan = checked ? checked.value : "bundle";
+      const cmdBox = document.getElementById("orderCmdBox");
+      const mailLink = document.getElementById("mailFastLink");
+      if (plan === "single") {
+        cmdBox.value = `[OPC 订单口令] 购买 Agent ShipKit Pro 全量6套商业技能包 ($29 / ¥99)\n客服通道: QQ 3152557994 ｜ 邮箱 3152557994@qq.com / a3152557994@gmail.com`;
+        mailLink.href = "mailto:3152557994@qq.com?cc=a3152557994@gmail.com&subject=" + encodeURIComponent("[Order] Agent ShipKit Pro ($29 / ¥99)");
+      } else {
+        cmdBox.value = `[OPC 订单口令] 购买 All-Access 全站通票 (¥39 / $14.99 · p="*", 含 Agent ShipKit Pro 全套6技能)\n客服通道: QQ 3152557994 ｜ 邮箱 3152557994@qq.com / a3152557994@gmail.com`;
+        mailLink.href = "mailto:3152557994@qq.com?cc=a3152557994@gmail.com&subject=" + encodeURIComponent("[OPC Order] All-Access Master Key (¥39 / $14.99)");
+      }
     };
+
+    window.copyOrderSnippet = async (btn) => {
+      await navigator.clipboard.writeText(document.getElementById("orderCmdBox").value);
+      const old = btn.textContent;
+      btn.textContent = "✅ 订单口令已复制！";
+      setTimeout(() => (btn.textContent = old), 1600);
+    };
+
+    const savedShipkitKey = localStorage.getItem(STORAGE_KEY);
+    if (savedShipkitKey) {
+      document.getElementById("licInput").value = savedShipkitKey;
+      window.verifyLicenseWeb("licInput", "licResult", false);
+    }
 
     document.getElementById("langBtn").addEventListener("click", () => {
       lang = lang === "en" ? "zh" : "en";
