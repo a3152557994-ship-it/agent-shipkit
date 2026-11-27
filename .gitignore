@@ -4,7 +4,4 @@ node_modules/
 coverage/
 .env
 tmp/
-# NEVER commit paid Pro skills or Pro full zip to the public repository!
-pack/pro/
-*pro-full*.zip
 release/

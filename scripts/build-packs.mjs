@@ -1,11 +1,7 @@
 /**
- * Builds:
- * 1. Public Free Lead-Magnet Archive: `dist/agent-shipkit-starter-free.zip` (+ `docs/downloads/...`)
- *    Contains ONLY Skill #1 (`geo-llms-auditor`) + cross-agent `install-skills.mjs`.
- * 2. Local Commercial Pro Archive + Encrypted Web Delivery Container:
- *    - `../ai-20-matrix/release/agent-shipkit-pro-full.zip` (unencrypted master, gitignored)
- *    - `docs/downloads/agent-shipkit-pro.enc` (AES-256-GCM encrypted container unlocked in-browser
- *      immediately upon valid WebCrypto Ed25519 `OPC1.` license verification — zero email begging!)
+ * Builds 100% Free & Open-Access Agent ShipKit archives:
+ * 1. `dist/agent-shipkit-starter-free.zip` (+ `docs/downloads/agent-shipkit-starter-free.zip`)
+ * 2. `dist/agent-shipkit-full.zip` (+ `docs/downloads/agent-shipkit-full.zip`) — Full 6-Skill Pack (0-gate direct download!)
  */
 
 import fs from "node:fs";
@@ -13,7 +9,6 @@ import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { encryptProBundleAesGcm, resolveShipkitAesKey } from "../src/verify.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -35,7 +30,7 @@ function buildStarterZip() {
 
   fs.writeFileSync(
     path.join(pkgDir, "README.md"),
-    `# Agent ShipKit — Starter Free Pack (1 of 6 Skills)\n\nIncludes \`geo-llms-auditor\` (SKILL.md + zero-dep \`audit-geo.mjs\` CLI).\n\n## Install in 1 Command\n\`\`\`bash\nnode install-skills.mjs --target claude      # or --target cursor / --target antigravity\n\`\`\`\n\nUpgrade to the Full 6-Skill Commercial Bundle ($29 / ¥99) or OPC All-Access Master Key (¥39 / $14.99): https://a3152557994-ship-it.github.io/agent-shipkit/\n`,
+    `# Agent ShipKit — Starter Pack (Skill #1)\n\nIncludes \`geo-llms-auditor\` (SKILL.md + zero-dep \`audit-geo.mjs\` CLI).\n\n## Install in 1 Command\n\`\`\`bash\nnode install-skills.mjs --target claude      # or --target cursor / --target antigravity\n\`\`\`\n\nDownload the Full 6-Skill Open Pack (100% Free, zero activation keys): https://a3152557994-ship-it.github.io/agent-shipkit/\n`,
     "utf8",
   );
 
@@ -51,64 +46,56 @@ function buildStarterZip() {
   fs.copyFileSync(starterZip, path.join(docsDlDir, "agent-shipkit-starter-free.zip"));
 
   fs.rmSync(stageRoot, { recursive: true, force: true });
-  console.log(`Built Starter Free zip: dist/agent-shipkit-starter-free.zip (${fs.statSync(starterZip).size} bytes)`);
+  console.log(`Built Starter zip: dist/agent-shipkit-starter-free.zip (${fs.statSync(starterZip).size} bytes)`);
 }
 
-function buildProFullZipAndEncryptedBundle() {
+function buildFullSixSkillZip() {
   const proSrc = path.join(ROOT, "pack", "pro");
-  if (!fs.existsSync(proSrc)) {
-    console.log("pack/pro not present (public repo clone) — skipping Pro commercial bundle.");
-    return;
-  }
-
-  const releaseDir = path.resolve(ROOT, "..", "ai-20-matrix", "release");
+  const distDir = path.join(ROOT, "dist");
   const docsDlDir = path.join(ROOT, "docs", "downloads");
-  fs.mkdirSync(releaseDir, { recursive: true });
+  fs.mkdirSync(distDir, { recursive: true });
   fs.mkdirSync(docsDlDir, { recursive: true });
 
-  const stageRoot = fs.mkdtempSync(path.join(os.tmpdir(), "shipkit-pro-"));
-  const pkgDir = path.join(stageRoot, "agent-shipkit-pro");
+  // Remove legacy encrypted gate file if present
+  const legacyEnc = path.join(docsDlDir, "agent-shipkit-pro.enc");
+  if (fs.existsSync(legacyEnc)) fs.unlinkSync(legacyEnc);
+
+  const stageRoot = fs.mkdtempSync(path.join(os.tmpdir(), "shipkit-full-"));
+  const pkgDir = path.join(stageRoot, "agent-shipkit-full");
   const skillsDir = path.join(pkgDir, "skills");
   fs.mkdirSync(skillsDir, { recursive: true });
 
   fs.copyFileSync(path.join(ROOT, "pack", "install-skills.mjs"), path.join(pkgDir, "install-skills.mjs"));
   fs.chmodSync(path.join(pkgDir, "install-skills.mjs"), 0o755);
 
-  // Copy Free skill #1
   fs.cpSync(
     path.join(ROOT, "pack", "free", "geo-llms-auditor"),
     path.join(skillsDir, "geo-llms-auditor"),
     { recursive: true },
   );
 
-  // Copy Pro skills #2–#6 (each with enriched SKILL.md, CHECKLIST.md & CLI scripts)
-  const proEntries = fs.readdirSync(proSrc, { withFileTypes: true }).filter((d) => d.isDirectory());
-  for (const dir of proEntries) {
-    fs.cpSync(path.join(proSrc, dir.name), path.join(skillsDir, dir.name), { recursive: true });
+  if (fs.existsSync(proSrc)) {
+    const proEntries = fs.readdirSync(proSrc, { withFileTypes: true }).filter((d) => d.isDirectory());
+    for (const dir of proEntries) {
+      fs.cpSync(path.join(proSrc, dir.name), path.join(skillsDir, dir.name), { recursive: true });
+    }
   }
 
   fs.writeFileSync(
-    path.join(pkgDir, "README-PRO.md"),
-    `# Agent ShipKit Pro — Full 6-Skill Commercial Engineering Pack\n\nThank you for purchasing Agent ShipKit Pro!\n\n## Included Production Skills, Pre-Flight Checklists & Executable Scripts\n1. \`geo-llms-auditor\` — AI visibility audit + \`llms.txt\` & Schema.org JSON-LD generator\n2. \`appstore-pain-miner\` — Apple App Store 1–3★ review complaint miner, Opportunity Score & localized buyout anchor CLI (+ \`CHECKLIST.md\`)\n3. \`zero-server-ed25519-paywall\` — Offline Ed25519 \`OPC1.\` keygen, issuer, AES-256-GCM bundle encryptor & WebCrypto paywall scaffolder (+ \`CHECKLIST.md\`)\n4. \`runaway-token-guard\` — Active-mtime JSONL token telemetry, file-thrashing & USD budget circuit breaker (+ \`CHECKLIST.md\`)\n5. \`sunk-cost-cro-landing\` — High-conversion bilingual static landing site & unified checkout modal generator (+ \`CHECKLIST.md\`)\n6. \`cold-start-launch-pack\` — Show HN / Reddit / Product Hunt / V2EX native launch draft, 72h runbook & UTM generator (+ \`CHECKLIST.md\`)\n\n## Minting OPC1. Keys with Custom AES-256-GCM Content Key (Optional)\n\`\`\`bash\nnode skills/zero-server-ed25519-paywall/scripts/paywall-kit.mjs issue \\\n  --priv ~/.config/opc-matrix-keys/private.pkcs8.b64 \\\n  --product agent-shipkit \\\n  --email buyer@domain.com \\\n  --content-key <32byte_base64url_aes_key>\n\`\`\`\n\n## One-Command Cross-Agent Installation\n\`\`\`bash\nnode install-skills.mjs --target claude\nnode install-skills.mjs --target cursor\nnode install-skills.mjs --target antigravity\n\`\`\`\n`,
+    path.join(pkgDir, "README.md"),
+    `# Agent ShipKit — Full 6-Skill Engineering Pack (100% Free & Open)\n\nAll 6 production \`SKILL.md\` playbooks, checklists & zero-dependency Node.js CLI scripts are unlocked for free!\n\n## Included Skills\n1. \`geo-llms-auditor\` — AI visibility audit + \`llms.txt\` & Schema.org JSON-LD generator\n2. \`appstore-pain-miner\` — Apple App Store 1–3★ review complaint miner & Opportunity Score CLI\n3. \`zero-server-ed25519-paywall\` — Offline Ed25519 signing & WebCrypto verification reference kit\n4. \`runaway-token-guard\` — Active-mtime JSONL token telemetry & USD budget circuit breaker\n5. \`sunk-cost-cro-landing\` — High-conversion bilingual static landing site generator\n6. \`cold-start-launch-pack\` — Show HN / Reddit / Product Hunt / V2EX native launch draft & UTM generator\n\n## One-Command Cross-Agent Installation\n\`\`\`bash\nnode install-skills.mjs --target claude\nnode install-skills.mjs --target cursor\nnode install-skills.mjs --target antigravity\n\`\`\`\n\n## Custom Agent / App Engineering (数创引擎工作室)\nOfficial Email: 3152557994@qq.com / a3152557994@gmail.com | WeChat/QQ: 3152557994\n`,
     "utf8",
   );
 
-  const proZipPath = path.join(releaseDir, "agent-shipkit-pro-full.zip");
-  if (fs.existsSync(proZipPath)) fs.unlinkSync(proZipPath);
+  const fullZipPath = path.join(distDir, "agent-shipkit-full.zip");
+  if (fs.existsSync(fullZipPath)) fs.unlinkSync(fullZipPath);
 
-  execFileSync("zip", ["-r", "-q", proZipPath, "agent-shipkit-pro"], { cwd: stageRoot });
+  execFileSync("zip", ["-r", "-q", fullZipPath, "agent-shipkit-full"], { cwd: stageRoot });
+  fs.copyFileSync(fullZipPath, path.join(docsDlDir, "agent-shipkit-full.zip"));
   fs.rmSync(stageRoot, { recursive: true, force: true });
 
-  const zipBytes = fs.readFileSync(proZipPath);
-  const aesKey = resolveShipkitAesKey();
-  const encBytes = encryptProBundleAesGcm(zipBytes, aesKey);
-  const encOutPath = path.join(docsDlDir, "agent-shipkit-pro.enc");
-  fs.writeFileSync(encOutPath, encBytes);
-
-  console.log(
-    `Built Pro Full commercial zip (${zipBytes.length} bytes) & AES-256-GCM encrypted bundle docs/downloads/agent-shipkit-pro.enc (${encBytes.length} bytes)`,
-  );
+  console.log(`Built Full 6-Skill zip: dist/agent-shipkit-full.zip (${fs.statSync(fullZipPath).size} bytes)`);
 }
 
 buildStarterZip();
-buildProFullZipAndEncryptedBundle();
+buildFullSixSkillZip();
