@@ -27,9 +27,11 @@ function parseArgs(argv) {
 
 function resolveDest(opts) {
   if (opts.dest) return path.resolve(opts.dest);
-  switch (opts.target || "claude") {
+  switch (opts.target || "antigravity") {
     case "antigravity":
       return path.join(os.homedir(), ".gemini", "config", "skills");
+    case "codex":
+      return path.join(os.homedir(), ".codex", "skills");
     case "cursor":
       return path.resolve(process.cwd(), ".cursor", "skills");
     case "claude":
