@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Agent ShipKit — 100% 免费开源 Claude Code / Cursor 商业实战 6 套技能包</title>
-  <meta name="description" content="100% 免费免码直下：专为 Claude Code、Cursor 与 Antigravity 打造的 6 套生产级 SKILL.md 工作流与零依赖 Node.js CLI 脚本包（覆盖 GEO llms.txt 体检、App Store 差评挖掘、离线签名架构、算力防跑飞熔断、双语落地页与冷启动发帖）。" />
+  <title>Agent ShipKit · 给 Claude Code 和 Cursor 的六个开发技能</title>
+  <meta name="description" content="六个开发技能附带说明、检查清单和命令行工具。可先试一个技能，再按自己的工作流程选择。" />
   <link rel="canonical" href="https://a3152557994-ship-it.github.io/agent-shipkit/" />
   <script type="application/ld+json">
   {
@@ -84,34 +84,47 @@
     }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; margin: 18px 0 42px; }
     footer { border-top: 1px solid var(--border); padding: 26px 0 40px; text-align: center; color: var(--muted); font-size: 0.84rem; }
+      /* Responsive tool layout */
+    .explorer > *, .grid-3 > * { min-width: 0; overflow-wrap: anywhere; }
+    .grid-3 { grid-template-columns: repeat(auto-fit,minmax(min(290px,100%),1fr)); }
+    .explorer pre { max-width: 100%; }
+    @media (max-width: 860px) {
+      header { position: static; }
+      header .nav { height: auto; padding-block: 12px; flex-wrap: wrap; }
+      header .nav > div { flex-wrap: wrap; min-width: 0; }
+      header .btn, .hero-ctas .btn { white-space: normal; overflow-wrap: anywhere; text-align: center; }
+      .hero-ctas .btn { max-width: 100%; }
+      .brand { overflow-wrap: anywhere; }
+      .card { overflow-wrap: anywhere; }
+    }
   </style>
 </head>
 <body>
 <div style="background:linear-gradient(90deg,#064e3b,#0f172a);border-bottom:1px solid #10b981;padding:8px 14px;text-align:center;font-size:13px;color:#f8fafc;">
-  🎉 <strong>全站 18 款效率与防封微工具 100% 免费开放：</strong>免注册·免激活码·纯本地隐私 👉 <a href="https://a3152557994-ship-it.github.io/opc-tools/" style="color:#6ee7b7;font-weight:700;text-decoration:underline;">前往 OPC 免费总站 →</a>
+  <strong>还想找别的工具？</strong> <a href="https://a3152557994-ship-it.github.io/opc-tools/" style="color:#6ee7b7;font-weight:700;text-decoration:underline;">浏览工具目录 →</a>
 </div>
   <header>
     <div class="container nav">
-      <div class="brand">🚀 Agent ShipKit <span style="font-size:0.78rem;color:#6ee7b7;font-weight:700;">100% 免费全开 · 6 Skills + CLI</span></div>
+      <div class="brand">🚀 Agent ShipKit <span style="font-size:0.78rem;color:#6ee7b7;font-weight:700;">6 个技能 · 命令行工具</span></div>
       <div style="display:flex;gap:8px;align-items:center;">
         <button class="btn" id="langBtn" type="button">EN / 中文</button>
         <a class="btn" href="https://github.com/a3152557994-ship-it/agent-shipkit" target="_blank" rel="noopener">GitHub</a>
-        <a class="btn btn-primary" href="./downloads/agent-shipkit-full.zip" download>⬇️ 免费直下全套 6 技能 (.zip)</a>
+        <a class="btn btn-primary" href="./downloads/agent-shipkit-full.zip" download>下载六个技能（ZIP）</a>
       </div>
     </div>
   </header>
 
   <main class="container">
     <section class="hero">
-      <div class="tag">100% Free &amp; Open Source · Zero Activation Keys · Claude Code / Cursor / Antigravity</div>
-      <h1 id="heroTitle">把 Claude Code / Cursor 武装成独立开发实战工程机（全套 6 技能 ¥0 免费直下）</h1>
+      <div class="tag">Claude Code · Cursor · Antigravity</div>
+      <h1 id="heroTitle">给 Claude Code 和 Cursor 的六个开发技能</h1>
       <p class="subtitle" id="heroSub">
-        彻底取消加密包与激活码门槛！一次性免费打包下载全部 6 套生产级 <code>SKILL.md</code> 手册、自检清单与零外部依赖 Node.js CLI 脚本：覆盖差评痛点挖掘、GEO <code>llms.txt</code> 体检、离线签名架构、算力死循环熔断、双语落地页生成与多社区冷启动发帖。
+        可以先下载一个技能，打开 <code>SKILL.md</code> 看输入和输出要求。完整包还包括检查清单和 Node.js 脚本，涵盖评论分析、 <code>llms.txt</code> 检查、离线签名、用量提醒、双语网页和发布准备。
       </p>
       <div class="hero-ctas">
-        <a class="btn btn-primary" href="./downloads/agent-shipkit-full.zip" download>⬇️ 免费下载完整版 6 套技能包 (agent-shipkit-full.zip)</a>
-        <a class="btn" href="./downloads/agent-shipkit-starter-free.zip" download>📦 仅下载轻量单技能包 (Starter .zip)</a>
-        <a class="btn" href="#backend-hub">🏢 企业 Agent 工作流定制与离线百宝箱</a>
+        <a class="btn btn-primary" href="./downloads/agent-shipkit-full.zip" download>免费下载完整包（ZIP）</a>
+        <a class="btn" href="./downloads/agent-shipkit-starter-free.zip" download>只试一个技能（ZIP）</a>
+        <a class="btn" href="#backend-hub">团队定制与离线资源</a>
       </div>
     </section>
 
@@ -146,17 +159,17 @@ node install-skills.mjs --target claude        # 亦可传 --target cursor 或 -
     </section>
 
     <section id="backend-hub">
-      <h2>3. 🎉 全站 18 款效率与防封微工具 100% 免费开放 · 三路增值支持通道</h2>
+      <h2>3. 下载与合作</h2>
       <div class="grid-3">
         <div class="card">
-          <h3 style="font-size:1.02rem;margin-bottom:8px;">📥 离线百宝箱一键转存（网盘拉新通道）</h3>
-          <p style="font-size:0.88rem;color:var(--muted);margin-bottom:14px;">一键领取全站 18 款离线微工具包、2026 Claude 防封实战全书 PDF/EPUB、零断流 5 源切换脚本与合同排雷模板库。</p>
-          <a class="btn btn-primary" href="https://a3152557994-ship-it.github.io/opc-tools/#vault-pack">前往总站领离线百宝箱 →</a>
+          <h3 style="font-size:1.02rem;margin-bottom:8px;">离线资源</h3>
+          <p style="font-size:0.88rem;color:var(--muted);margin-bottom:14px;">目录里有可直接下载的资源，也有需要邮件索取的合集。先看说明，再选适合自己设备的版本。</p>
+          <a class="btn btn-primary" href="https://a3152557994-ship-it.github.io/opc-tools/#vault-pack">查看下载方式 →</a>
         </div>
 
         <div class="card">
-          <h3 style="font-size:1.02rem;margin-bottom:8px;color:#fde68a;">🏢 企业/个人省心定制代办（数创引擎工作室）</h3>
-          <p style="font-size:0.88rem;color:var(--muted);margin-bottom:10px;">承接企业内部私有 Skill / MCP 工具链定制、标书/合同风控定制、三端小程序、苹果原生 App 与 AWS Bedrock 1v1 远程代搭。</p>
+          <h3 style="font-size:1.02rem;margin-bottom:8px;color:#fde68a;">团队工作流程 · 数创引擎工作室</h3>
+          <p style="font-size:0.88rem;color:var(--muted);margin-bottom:10px;">哪些步骤每个项目都得重做？挑一项，用虚构的输入和期望结果，讨论是否值得做成团队共用工具。</p>
           <div style="font-size:0.8rem;color:var(--accent);margin-bottom:10px;">邮箱：<code>3152557994@qq.com</code> ｜ 微信/QQ：<code>3152557994</code></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button class="btn btn-primary" type="button" id="copyStudioMailBtn">复制官方邮箱</button>
@@ -165,11 +178,11 @@ node install-skills.mjs --target claude        # 亦可传 --target cursor 或 -
         </div>
 
         <div class="card">
-          <h3 style="font-size:1.02rem;margin-bottom:8px;">☁️ 严选开发者基础设施推荐 &amp; 开源赞赏</h3>
-          <p style="font-size:0.88rem;color:var(--muted);margin-bottom:14px;">企业级 AWS Bedrock / Google Vertex AI 合规防封云赠金指引、静态住宅原生 ISP 选购排雷与 GitHub Star 开源赞赏。</p>
+          <h3 style="font-size:1.02rem;margin-bottom:8px;">推荐资料与开源支持</h3>
+          <p style="font-size:0.88rem;color:var(--muted);margin-bottom:14px;">这里列有第三方资料和项目源码。部分推荐链接可能让工作室获得佣金，使用前请查看对方的条件。</p>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <a class="btn" href="https://a3152557994-ship-it.github.io/claude-guard/#guides">☁️ 合规云与网络指南 →</a>
-            <a class="btn" href="https://github.com/a3152557994-ship-it/agent-shipkit" target="_blank" rel="noopener">⭐ GitHub Star</a>
+            <a class="btn" href="https://a3152557994-ship-it.github.io/claude-guard/#guides">查看参考资料 →</a>
+            <a class="btn" href="https://github.com/a3152557994-ship-it/agent-shipkit" target="_blank" rel="noopener">在 GitHub 上收藏</a>
           </div>
         </div>
       </div>
@@ -271,8 +284,8 @@ node install-skills.mjs --target claude        # 亦可传 --target cursor 或 -
       lang = lang === "zh" ? "en" : "zh";
       document.getElementById("heroTitle").textContent =
         lang === "zh"
-          ? "把 Claude Code / Cursor 武装成独立开发实战工程机（全套 6 技能 ¥0 免费直下）"
-          : "Turn Claude Code & Cursor Into an Indie Engineering Powerhouse (All 6 Skills 100% Free)";
+          ? "给 Claude Code 和 Cursor 的六个开发技能"
+          : "Six free development skills for Claude Code and Cursor";
       renderExplorer();
     });
 
